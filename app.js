@@ -60,12 +60,51 @@ const recipes = [
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 
+// saved in the browser (no backend yet)
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+// user text goes into innerHTML, so escape it
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const published = load("recipes", []);
+recipes.push(...published);
+
+// avatar: shows your initial when logged in, click to log out
+const user = load("user", null);
+const avatar = $(".nav a.avatar");
+if (user && avatar) {
+  avatar.textContent = user.name.charAt(0).toUpperCase();
+  avatar.title = `Logged in as ${user.name} (click to log out)`;
+  avatar.href = "#";
+  avatar.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!confirm(`Log out of ${user.name}?`)) return;
+    localStorage.removeItem("user");
+    location.reload();
+  });
+}
+
+function showError(form, message) {
+  let el = form.querySelector(".error");
+  if (!el) {
+    el = document.createElement("p");
+    el.className = "error";
+    el.setAttribute("role", "alert");
+    form.appendChild(el);
+  }
+  el.textContent = message;
+}
+
 function cardHTML(r) {
   return `
     <a class="recipe-card" href="recipe.html?id=${r.id}">
-      <img src="${r.img}" alt="${r.title}">
-      <h3>${r.title}</h3>
-      <div class="meta"><span>★ ${r.rating}</span><span>${r.time}</span><span class="diff">${r.difficulty}</span></div>
+      <img src="${esc(r.img)}" alt="${esc(r.title)}">
+      <h3>${esc(r.title)}</h3>
+      <div class="meta"><span>★ ${r.rating}</span><span>${esc(r.time)}</span><span class="diff">${esc(r.difficulty)}</span></div>
     </a>`;
 }
 
@@ -77,7 +116,7 @@ if ($("#trending")) {
 // explore
 if ($("#explore-grid")) {
   let category = params.get("cat") || "";
-  let sort = "popular";
+  let sort = params.get("sort") === "newest" ? "newest" : "popular";
   const input = $("#explore-search");
   input.value = params.get("q") || "";
 
@@ -89,7 +128,8 @@ if ($("#explore-grid")) {
     );
     // same order as my figma
     const popular = ["beet-salad", "chicken-traybake", "lentil-soup", "miso-salmon", "banana-bread", "sourdough"];
-    list.sort((a, b) => (sort === "popular" ? popular.indexOf(a.id) - popular.indexOf(b.id) : a.added - b.added));
+    const rank = (r) => (popular.indexOf(r.id) + 1) || popular.length + 1; // your own recipes go last
+    list.sort((a, b) => (sort === "popular" ? rank(a) - rank(b) : a.added - b.added));
     $("#explore-grid").innerHTML = list.length
       ? list.map(cardHTML).join("")
       : `<p class="empty" style="grid-column:1/-1">No recipes found. Try another search.</p>`;
@@ -118,37 +158,60 @@ if ($("#recipe")) {
   $("#r-label").textContent = `${r.category} · ${r.difficulty}`;
   $("#r-title").textContent = r.title;
   $("#r-author").textContent = "by " + r.author;
-  $("#r-meta").innerHTML = `<span>★ ${r.rating} (${r.reviews} reviews)</span><span>${r.time}</span><span>Serves ${r.servings}</span>`;
-  $("#r-steps").innerHTML = r.steps.map((s, i) => `<li><span class="num">${i + 1}</span><span>${s}</span></li>`).join("");
+  $("#r-meta").innerHTML = `<span>★ ${r.rating} (${r.reviews} reviews)</span><span>${esc(r.time)}</span><span>Serves ${r.servings}</span>`;
+  $("#r-steps").innerHTML = r.steps.map((s, i) => `<li><span class="num">${i + 1}</span><span>${esc(s)}</span></li>`).join("");
 
   const nice = (n) => (n === 0.5 ? "½" : Math.round(n * 10) / 10);
   function renderIngredients() {
     $("#r-servings").textContent = servings + " servings";
     $("#r-ingredients").innerHTML = r.ingredients
-      .map(([amt, text]) => `<li><label><input type="checkbox"><span>${nice((amt * servings) / r.servings)} ${text}</span></label></li>`)
+      .map(([amt, text]) => `<li><label><input type="checkbox"><span>${amt === null ? "" : nice((amt * servings) / r.servings)} ${esc(text)}</span></label></li>`)
       .join("");
   }
   $("#minus").onclick = () => { if (servings > 1) { servings--; renderIngredients(); } };
   $("#plus").onclick = () => { servings++; renderIngredients(); };
   renderIngredients();
 
-  $("#save").onclick = () => {
-    const saved = $("#save").classList.toggle("saved");
-    $("#save").textContent = saved ? "♥ Saved" : "♡ Save recipe";
+  // the sample comments belong to the built-in recipes
+  if (published.some((x) => x.id === r.id)) {
+    $(".comments").hidden = $(".comments").previousElementSibling.hidden = true;
+  }
+
+  $("#back").onclick = (e) => {
+    if (history.length > 1) { e.preventDefault(); history.back(); } // otherwise follow the link to explore
   };
+
+  function showSaved() {
+    const saved = load("saved", []).includes(r.id);
+    $("#save").classList.toggle("saved", saved);
+    $("#save").textContent = saved ? "♥ Saved" : "♡ Save recipe";
+  }
+  $("#save").onclick = () => {
+    const ids = load("saved", []);
+    store("saved", ids.includes(r.id) ? ids.filter((id) => id !== r.id) : [...ids, r.id]);
+    showSaved();
+  };
+  showSaved();
 
   // share popup
   const modal = $("#share-modal");
   $("#share").onclick = () => modal.classList.add("open");
-  $("#close-share").onclick = () => {
+  function closeShare() {
     modal.classList.remove("open");
     $("#copy").classList.remove("copied");
     $("#copy").textContent = "Copy link";
-  };
-  $("#copy").onclick = () => {
-    navigator.clipboard?.writeText(location.href).catch(() => {});
-    $("#copy").classList.add("copied");
-    $("#copy").textContent = "✓ Link copied!";
+  }
+  $("#close-share").onclick = closeShare;
+  modal.onclick = (e) => { if (e.target === modal) closeShare(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShare(); });
+  $("#copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $("#copy").classList.add("copied");
+      $("#copy").textContent = "✓ Link copied!";
+    } catch {
+      prompt("Copy this link:", location.href);
+    }
   };
 }
 
@@ -185,20 +248,102 @@ if ($("#share-form")) {
   // show file name after picking a photo
   $("#photo").addEventListener("change", (e) => {
     const f = e.target.files[0];
-    if (f) $("#upload-text").textContent = "Selected: " + f.name;
+    $("#upload-text").textContent = f ? "Selected: " + f.name : "Upload a photo";
   });
 
-  $("#share-form").addEventListener("submit", (e) => {
+  // shrink the photo so it fits in browser storage
+  async function readPhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // transparent PNGs would turn black as JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  }
+
+  // "200g flour" -> [200, "g flour"], "1 1/2 cups milk" -> [1.5, "cups milk"], "salt" -> [null, "salt"]
+  function parseIngredient(line) {
+    const m = line.match(/^(?:(\d+)\s+)?(\d+)\/([1-9]\d*)\s*(?=\D)(.*)$/);
+    if (m) return [Number(m[1] || 0) + m[2] / m[3], m[4]];
+    const n = line.match(/^(\d+(?:\.\d+)?)(?:\s+|(?=[a-z]))(\D.*)$/i);
+    return n ? [Number(n[1]), n[2]] : [null, line];
+  }
+
+  const values = (selector) => [...document.querySelectorAll(selector)].map((el) => el.value.trim()).filter(Boolean);
+  const form = $("#share-form");
+  let publishing = false;
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    $("#published").classList.add("open");
+    if (publishing) return;
+    const title = $("#title").value.trim();
+    const ingredients = values("#ingredient-list .input");
+    const steps = values("#step-list .input");
+    if (!title || !ingredients.length || !steps.length) {
+      return showError(form, "Add a title, at least one ingredient and at least one step.");
+    }
+    const file = $("#photo").files[0];
+    if (file && file.size > 10 * 1024 * 1024) return showError(form, "That photo is over 10 MB.");
+
+    publishing = true;
+    let img = "images/hero.jpg";
+    try {
+      if (file) img = await readPhoto(file);
+    } catch {
+      publishing = false;
+      return showError(form, "That photo couldn't be read. Try another JPG or PNG.");
+    }
+    const prep = $("#prep").value;
+    const recipe = {
+      id: "my-" + Date.now(), title, img,
+      category: "Community", difficulty: $("#difficulty .chip.active").textContent,
+      rating: "New", reviews: 0, time: prep ? prep + " min" : "Time not set",
+      servings: Number($("#serves").value) || 4,
+      author: user ? user.name : "You", added: -Date.now(),
+      description: $("#desc").value.trim(),
+      ingredients: ingredients.map(parseIngredient), steps,
+    };
+    if (!store("recipes", [...load("recipes", []), recipe])) {
+      publishing = false;
+      return showError(form, "Couldn't save: browser storage is full or blocked.");
+    }
+    form.querySelector(".error")?.remove();
+    $("#published").classList.add("open"); // stays "publishing" so it can't be added twice
   });
 }
 
-// login / register (no backend yet, just goes to home)
+// login / register (accounts live in this browser only, until there's a backend)
 const authForm = $("#auth-form");
 if (authForm) {
-  authForm.addEventListener("submit", (e) => {
+  async function hash(text) {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const name = authForm.querySelector('input[type="text"]'); // only on register
+    const email = authForm.querySelector('input[type="email"]').value.trim().toLowerCase();
+    const password = authForm.querySelector('input[type="password"]').value;
+    const users = load("users", {});
+    try {
+      if (name) {
+        if (!name.value.trim()) return showError(authForm, "Enter your name.");
+        if (users[email]) return showError(authForm, "That email already has an account. Log in instead.");
+        const salt = String(Math.random());
+        users[email] = { name: name.value.trim(), salt, hash: await hash(salt + password) };
+        if (!store("users", users)) return showError(authForm, "Couldn't save: browser storage is full or blocked.");
+      } else if (!users[email] || users[email].hash !== (await hash(users[email].salt + password))) {
+        return showError(authForm, "Wrong email or password. New here? Register first.");
+      }
+    } catch {
+      return showError(authForm, "Accounts need https or localhost.");
+    }
+    if (!store("user", { name: users[email].name, email })) return showError(authForm, "Couldn't save: browser storage is blocked.");
     location.href = "index.html";
   });
 }

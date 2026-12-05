@@ -37,6 +37,11 @@ h3 { font-size: 20px; }
 .nav a:hover { text-decoration: underline; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--green); display: inline-block; flex-shrink: 0; }
 
+[hidden] { display: none !important; }
+.error { color: #a4372a; font-size: 13px; margin: 0 0 16px; text-align: center; }
+.nav .avatar { display: inline-grid; place-items: center; color: #fff; }
+.nav a.avatar:hover { text-decoration: none; }
+
 /* buttons and inputs */
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 999px; font-size: 14px; }
 .btn-dark { background: var(--green-dark); color: #fff; }
@@ -146,6 +151,7 @@ h3 { font-size: 20px; }
 .row { display: flex; gap: 10px; align-items: center; }
 .row .input { flex: 1; }
 .form-end { display: flex; justify-content: flex-end; gap: 12px; margin: 28px 0 64px; }
+#share-form .error { text-align: right; margin: -48px 0 48px; }
 
 /* login + register */
 .auth { width: min(420px, 100% - 32px); margin: 40px auto; position: relative; }
