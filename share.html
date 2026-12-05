@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share a recipe | Recipes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">RECIPES</a>
+      <nav class="nav">
+        <a href="explore.html" class="hide-sm">Explore</a>
+        <a href="share.html">Share a recipe</a>
+        <a href="explore.html" class="btn btn-beige btn-small">Search</a>
+        <a href="login.html" class="avatar" title="Login"></a>
+      </nav>
+    </header>
+
+    <section class="page-title">
+      <h1>Share a recipe</h1>
+      <p>Publish your favourite recipe for the community.</p>
+    </section>
+
+    <form id="share-form">
+      <div class="share-grid">
+        <div class="card stack">
+          <div class="field">
+            <label for="title">Recipe title</label>
+            <input class="input" id="title" placeholder="Honey Roasted Carrots" required>
+          </div>
+          <div class="field">
+            <label for="desc">Description</label>
+            <input class="input" id="desc" placeholder="A sweet, smoky side dish that is ready in 30 minutes.">
+          </div>
+          <label class="upload">
+            <input type="file" id="photo" accept="image/png, image/jpeg">
+            <span id="upload-text">Upload a photo</span>
+            <small>JPG or PNG, up to 10 MB</small>
+          </label>
+          <div class="two">
+            <div class="field">
+              <label for="prep">Prep time (min)</label>
+              <input class="input" id="prep" type="number" min="1" placeholder="30">
+            </div>
+            <div class="field">
+              <label for="serves">Servings</label>
+              <input class="input" id="serves" type="number" min="1" placeholder="4">
+            </div>
+          </div>
+          <div class="field">
+            <label>Difficulty</label>
+            <div class="chips" id="difficulty">
+              <button type="button" class="chip active">Easy</button>
+              <button type="button" class="chip">Medium</button>
+              <button type="button" class="chip">Hard</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:24px">
+          <div class="card">
+            <h3>Ingredients</h3>
+            <div class="list-rows" id="ingredient-list"></div>
+            <button type="button" class="btn btn-soft btn-small" id="add-ingredient">+ Add ingredient</button>
+          </div>
+          <div class="card">
+            <h3>Cooking steps</h3>
+            <div class="list-rows" id="step-list"></div>
+            <button type="button" class="btn btn-soft btn-small" id="add-step">+ Add step</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-end">
+        <a href="index.html" class="btn btn-beige">Cancel</a>
+        <button class="btn btn-dark">Publish recipe</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- popup after publish -->
+  <div class="modal" id="published">
+    <div class="modal-box center">
+      <div class="tick">✓</div>
+      <h2 style="margin:8px 0 0">Recipe published!</h2>
+      <p>Thanks for sharing. Your recipe is now live for the community.</p>
+      <a href="explore.html" class="btn btn-dark">Explore recipes</a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

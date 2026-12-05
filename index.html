@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipes | Cook something worth sharing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="index.html" class="logo">RECIPES</a>
+      <nav class="nav">
+        <a href="explore.html" class="hide-sm">Explore</a>
+        <a href="share.html">Share a recipe</a>
+        <a href="explore.html" class="btn btn-beige btn-small">Search</a>
+        <a href="login.html" class="avatar" title="Login"></a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="label">Seasonal kitchen</p>
+        <h1>Cook something worth sharing.</h1>
+        <p>Discover home-tested recipes from a community of cooks, with step-by-step guidance, honest ratings and a warm table for everyone.</p>
+        <form class="search" action="explore.html">
+          <input name="q" placeholder="Search recipes, ingredients or cuisines">
+          <button class="btn btn-dark btn-small">Search</button>
+        </form>
+        <div class="chips">
+          <a class="tag" href="explore.html?cat=Dinners">Quick dinners</a>
+          <a class="tag" href="explore.html?cat=Vegan">Vegan</a>
+          <a class="tag" href="explore.html?cat=Breakfast">Baking</a>
+        </div>
+      </div>
+      <img class="hero-img" src="images/hero.jpg" alt="Fresh bread on a wooden table">
+    </section>
+
+    <section class="section">
+      <h2 style="margin-bottom:18px">Browse by category</h2>
+      <div class="chips">
+        <a class="chip active" href="explore.html?cat=Breakfast">Breakfast</a>
+        <a class="chip" href="explore.html?cat=Dinners">Dinners</a>
+        <a class="chip" href="explore.html?cat=Vegan">Vegan</a>
+        <a class="chip" href="explore.html?cat=Desserts">Desserts</a>
+        <a class="chip" href="explore.html?cat=Soups">Soups</a>
+        <a class="chip" href="explore.html?cat=Grilling">Grilling</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 style="margin-bottom:20px">Featured this week</h2>
+      <div class="featured">
+        <img src="images/banana-bread.jpg" alt="Brown butter banana bread">
+        <div class="featured-body">
+          <p class="label">Recipe of the week</p>
+          <h3>Brown Butter Banana Bread</h3>
+          <p>A nutty, caramel-scented loaf that uses overripe bananas and rewards patience with a tender crumb.</p>
+          <div class="meta" style="margin:0"><span>★ 4.9 (182 reviews)</span><span>60 min</span><span>Serves 8</span></div>
+          <a class="btn btn-dark btn-small" href="recipe.html?id=banana-bread">View recipe</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Trending now</h2>
+        <a class="see-all" href="explore.html">See all →</a>
+      </div>
+      <div class="grid grid-4" id="trending"></div>
+    </section>
+
+    <section class="banner">
+      <div>
+        <h2>Have a recipe worth sharing?</h2>
+        <p>Publish it for the community in a few minutes. Add a photo, ingredients and steps.</p>
+      </div>
+      <a class="btn btn-dark btn-small" href="share.html">Share your recipe</a>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

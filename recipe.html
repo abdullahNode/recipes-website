@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipe | Recipes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" id="recipe">
+    <header class="header">
+      <a href="index.html" class="logo">RECIPES</a>
+      <nav class="nav">
+        <a href="explore.html" class="hide-sm">Explore</a>
+        <a href="share.html">Share a recipe</a>
+        <a href="explore.html" class="btn btn-beige btn-small">Search</a>
+        <a href="login.html" class="avatar" title="Login"></a>
+      </nav>
+    </header>
+
+    <a href="javascript:history.back()" class="btn btn-beige btn-small">← Back</a>
+
+    <section class="detail-top">
+      <img id="r-img" src="" alt="">
+      <div>
+        <p class="label" id="r-label"></p>
+        <h1 id="r-title"></h1>
+        <div class="author"><span class="avatar"></span><span id="r-author"></span></div>
+        <div class="meta" id="r-meta" style="margin:0"></div>
+        <div class="actions">
+          <button class="btn btn-soft btn-small save" id="save">♡ Save recipe</button>
+          <button class="btn btn-dark btn-small" id="share">Share</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-body">
+      <div class="card">
+        <h3>Ingredients</h3>
+        <div class="servings">
+          <button id="minus" aria-label="Fewer servings">−</button>
+          <span id="r-servings"></span>
+          <button id="plus" aria-label="More servings">+</button>
+        </div>
+        <ul class="checklist" id="r-ingredients"></ul>
+      </div>
+      <div>
+        <h3>Instructions</h3>
+        <ol class="steps" id="r-steps"></ol>
+      </div>
+    </section>
+
+    <h2>Ratings &amp; comments</h2>
+    <div class="comments">
+      <div class="comment"><small>Sami K. · ★★★★★</small>Perfect for my overripe bananas. The brown butter makes all the difference.</div>
+      <div class="comment"><small>Nour A. · ★★★★★</small>Moist and not too sweet. I added walnuts and it was great.</div>
+    </div>
+  </div>
+
+  <!-- share popup -->
+  <div class="modal" id="share-modal">
+    <div class="modal-box">
+      <h2>Share this recipe</h2>
+      <button class="copy" id="copy">Copy link</button>
+      <p>Copy the link and send it to friends.</p>
+      <button class="btn btn-dark" id="close-share">Close</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
